@@ -2,67 +2,39 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { IConfigurationService } from '../../../platform/configuration/common/configurationService';
+import { CancellationToken, LanguageModelChatMessage, LanguageModelChatMessage2, LanguageModelResponsePart2, Progress, ProvideLanguageModelChatResponseOptions } from 'vscode';
 import { ILogService } from '../../../platform/log/common/logService';
-import { IFetcherService } from '../../../platform/networking/common/fetcherService';
-import { IExperimentationService } from '../../../platform/telemetry/common/nullExperimentationService';
-import { IInstantiationService } from '../../../util/vs/platform/instantiation/common/instantiation';
-import { BYOKModelCapabilities } from '../common/byokProvider';
-import { AbstractOpenAICompatibleLMProvider } from './abstractLanguageModelChatProvider';
+import { AbstractLanguageModelChatProvider, ExtendedLanguageModelChatInformation, LanguageModelChatConfiguration } from './abstractLanguageModelChatProvider';
 import { IBYOKStorageService } from './byokStorageService';
 
-interface OpenRouterModelData {
-	id: string;
-	name: string;
-	supported_parameters?: string[];
-	architecture?: {
-		input_modalities?: string[];
-	};
-	top_provider: {
-		context_length: number;
-	};
-}
-
-export class OpenRouterLMProvider extends AbstractOpenAICompatibleLMProvider {
+export class OpenRouterLMProvider extends AbstractLanguageModelChatProvider {
 	public static readonly providerName = 'OpenRouter';
+
 	constructor(
 		byokStorageService: IBYOKStorageService,
-		@IFetcherService fetcherService: IFetcherService,
-		@ILogService logService: ILogService,
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IConfigurationService configurationService: IConfigurationService,
-		@IExperimentationService expService: IExperimentationService
+		@ILogService logService: ILogService
 	) {
 		super(
 			OpenRouterLMProvider.providerName.toLowerCase(),
 			OpenRouterLMProvider.providerName,
 			undefined,
 			byokStorageService,
-			fetcherService,
-			logService,
-			instantiationService,
-			configurationService,
-			expService
+			logService
 		);
 	}
 
-	protected override getModelsBaseUrl(): string | undefined {
-		return 'https://openrouter.ai/api/v1';
+	async provideLanguageModelChatResponse(model: ExtendedLanguageModelChatInformation<LanguageModelChatConfiguration>, messages: Array<LanguageModelChatMessage | LanguageModelChatMessage2>, options: ProvideLanguageModelChatResponseOptions, progress: Progress<LanguageModelResponsePart2>, token: CancellationToken): Promise<void> {
+		// TODO
 	}
 
-	protected override getModelsDiscoveryUrl(modelsBaseUrl: string): string {
-		return `${modelsBaseUrl}/models?supported_parameters=tools`;
+	async provideTokenCount(model: ExtendedLanguageModelChatInformation<LanguageModelChatConfiguration>, text: string | LanguageModelChatMessage | LanguageModelChatMessage2, token: CancellationToken): Promise<number> {
+		// TODO
+		return 0;
 	}
 
-	protected override resolveModelCapabilities(modelData: unknown): BYOKModelCapabilities | undefined {
-		const openRouterModelData = modelData as OpenRouterModelData;
-		return {
-			name: openRouterModelData.name,
-			toolCalling: openRouterModelData.supported_parameters?.includes('tools') ?? false,
-			vision: openRouterModelData.architecture?.input_modalities?.includes('image') ?? false,
-			maxInputTokens: openRouterModelData.top_provider.context_length - 16000,
-			maxOutputTokens: 16000
-		};
+	protected getAllModels(silent: boolean, apiKey: string | undefined, configuration: LanguageModelChatConfiguration | undefined): Promise<ExtendedLanguageModelChatInformation<LanguageModelChatConfiguration>[]> {
+		// TODO
+		return Promise.resolve([]);
 	}
 
 }
